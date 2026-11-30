@@ -206,7 +206,11 @@ function fensterRegel(url) {
   const klein = { width: 560, height: 760, autoHideMenuBar: true, icon: nativeImage.createFromPath(ICON) };
   if (/^https:\/\/[a-z0-9-]+\.zendesk\.com\/(oauth|access|auth)\//i.test(url) || /^https:\/\/(segelmacherei\.github\.io\/werkzeuge-tablet|app\.segelmacherei\.ch)\/zendesk\.html/i.test(url))
     return { action: 'allow', overrideBrowserWindowOptions: { ...klein, webPreferences: { preload: undefined, nodeIntegrationInSubFrames: false, sandbox: true, contextIsolation: true } } };
-  if (/^(blob:|about:blank|data:application\/pdf)/i.test(url) || url === '' || imRoot(url))
+  // Zweites Werkzeuge-Fenster («Neues Fenster»): gleiche Ordner-Anbindung wie das Hauptfenster
+  if (imRoot(url))
+    return { action: 'allow', overrideBrowserWindowOptions: { width: 1400, height: 900, minWidth: 900, minHeight: 600, autoHideMenuBar: true, backgroundColor: '#1d2330', icon: nativeImage.createFromPath(ICON),
+      webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, nodeIntegrationInSubFrames: true, sandbox: true, spellcheck: true } } };
+  if (/^(blob:|about:blank|data:application\/pdf)/i.test(url) || url === '')
     return { action: 'allow', overrideBrowserWindowOptions: { width: 1100, height: 850, autoHideMenuBar: true, icon: nativeImage.createFromPath(ICON) } };
   if (/^(https?|mailto|tel):/i.test(url)) shell.openExternal(url);
   return { action: 'deny' };
